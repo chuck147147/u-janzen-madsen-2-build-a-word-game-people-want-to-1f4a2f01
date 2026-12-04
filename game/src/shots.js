@@ -1,3 +1,90 @@
-import{createGame,start,addTile,forge,rng}from'./forge.js';import{WORD_MAP}from'./words.js';import{TARGET}from'./config.js';
-function stageWord(g,word){const path=WORD_MAP.get(word);if(!path)return false;for(let tries=0;tries<4000;tries++){const counts=new Map();for(const t of path)counts.set(t,(counts.get(t)||0)+1);const have=new Map();for(const t of g.rack)have.set(t,(have.get(t)||0)+1);if([...counts].every(([t,n])=>(have.get(t)||0)>=n)){for(const tile of path){const at=g.rack.indexOf(tile);addTile(g,at)}return forge(g).ok}g.rack=g.draw(12)}return false}
-export function scene(name,seed=1){const g=createGame(rng(seed));if(name==='start')return g;start(g);g.screen='play';if(name==='play'){stageWord(g,'REMEMBER');stageWord(g,'PLAYGROUND');g.time=47;const partial=WORD_MAP.get('SUNLIGHT');for(let tries=0;tries<4000;tries++){const have=new Set(g.rack);if(partial.every(tile=>have.has(tile))){for(const tile of partial)addTile(g,g.rack.indexOf(tile));break}g.rack=g.draw(12)}return g}for(const w of ['REMEMBER','PLAYGROUND','SUNLIGHT','UNDERSTAND','TOGETHER','WORKSHOP','YESTERDAY','UNFRIENDLINESS']){if(g.score>=TARGET)break;stageWord(g,w)}if(g.score<TARGET)throw new Error('End scene autopilot failed to reach Master Smith.');g.time=0;g.screen='end';return g}
+import { TARGET } from './config.js';
+import { addTile, createGame, forge, rng, start } from './forge.js';
+import { WORD_MAP } from './words.js';
+
+function stageWord(game, word) {
+  const path = WORD_MAP.get(word);
+  if (!path) {
+    return false;
+  }
+
+  const needed = new Map();
+  for (const tile of path) {
+    needed.set(tile, (needed.get(tile) ?? 0) + 1);
+  }
+
+  for (let attempt = 0; attempt < 4000; attempt += 1) {
+    const available = new Map();
+    for (const tile of game.rack) {
+      available.set(tile, (available.get(tile) ?? 0) + 1);
+    }
+
+    const canBuild = [...needed].every(([tile, count]) => (available.get(tile) ?? 0) >= count);
+    if (canBuild) {
+      for (const tile of path) {
+        addTile(game, game.rack.indexOf(tile));
+      }
+      return forge(game).ok;
+    }
+
+    game.rack = game.draw(12);
+  }
+
+  return false;
+}
+
+export function scene(name, seed = 1) {
+  const game = createGame(rng(seed));
+  if (name === 'start') {
+    return game;
+  }
+
+  start(game);
+  game.screen = 'play';
+
+  if (name === 'play') {
+    stageWord(game, 'REMEMBER');
+    stageWord(game, 'PLAYGROUND');
+    game.time = 47;
+
+    const partialWord = WORD_MAP.get('SUNLIGHT');
+    for (let attempt = 0; attempt < 4000; attempt += 1) {
+      const available = new Set(game.rack);
+      if (partialWord.every((tile) => available.has(tile))) {
+        for (const tile of partialWord) {
+          addTile(game, game.rack.indexOf(tile));
+        }
+        break;
+      }
+      game.rack = game.draw(12);
+    }
+
+    return game;
+  }
+
+  const wordsToForge = [
+    'REMEMBER',
+    'PLAYGROUND',
+    'SUNLIGHT',
+    'UNDERSTAND',
+    'TOGETHER',
+    'WORKSHOP',
+    'YESTERDAY',
+    'UNFRIENDLINESS',
+  ];
+
+  for (const word of wordsToForge) {
+    if (game.score >= TARGET) {
+      break;
+    }
+    stageWord(game, word);
+  }
+
+  if (game.score < TARGET) {
+    throw new Error('End scene autopilot failed to reach Master Smith.');
+  }
+
+  game.time = 0;
+  game.screen = 'end';
+  return game;
+}

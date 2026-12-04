@@ -1,1 +1,37 @@
-import{INVENTORY,WORDS,WORD_PATHS,BAG}from'../game/src/words.js';const set=new Set(INVENTORY),seen=new Set(),errors=[];for(const[i,w]of WORDS.entries()){if(seen.has(w))errors.push(`duplicate ${w}`);seen.add(w);const p=WORD_PATHS[i];if(p.length<2||p.length>4)errors.push(`${w}: syllables ${p.length}`);if(p.some(s=>!set.has(s)))errors.push(`${w}: outside inventory`);if(p.join('')!==w)errors.push(`${w}: path mismatch`)}for(const s of BAG)if(!WORD_PATHS.some(p=>p.includes(s)))errors.push(`bag syllable unused: ${s}`);if(errors.length){console.error(errors.join('\n'));process.exit(1)}console.log(`PASS ${WORDS.length} unique words, ${INVENTORY.length} syllables; every word splits into 2–4 inventory tiles.`)
+import { BAG, INVENTORY, WORDS, WORD_PATHS } from '../game/src/words.js';
+
+const inventory = new Set(INVENTORY);
+const seenWords = new Set();
+const errors = [];
+
+for (const [index, word] of WORDS.entries()) {
+  const path = WORD_PATHS[index];
+
+  if (seenWords.has(word)) {
+    errors.push(`duplicate ${word}`);
+  }
+  seenWords.add(word);
+
+  if (path.length < 2 || path.length > 4) {
+    errors.push(`${word}: syllables ${path.length}`);
+  }
+  if (path.some((syllable) => !inventory.has(syllable))) {
+    errors.push(`${word}: outside inventory`);
+  }
+  if (path.join('') !== word) {
+    errors.push(`${word}: path mismatch`);
+  }
+}
+
+for (const syllable of BAG) {
+  if (!WORD_PATHS.some((path) => path.includes(syllable))) {
+    errors.push(`bag syllable unused: ${syllable}`);
+  }
+}
+
+if (errors.length > 0) {
+  console.error(errors.join('\n'));
+  process.exit(1);
+}
+
+console.log(`PASS ${WORDS.length} unique words, ${INVENTORY.length} syllables; every word splits into 2–4 inventory tiles.`);

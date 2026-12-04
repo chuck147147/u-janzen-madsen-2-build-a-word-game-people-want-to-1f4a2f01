@@ -1,2 +1,119 @@
-import{createGame,start,addTile,removeLast,removeSelected,shuffleRack,melt,forge,tick,rng}from'./forge.js';import{render}from'./render.js';import{bindInput}from'./input.js';import{scene}from'./shots.js';
-const app=document.querySelector('#app'),params=new URLSearchParams(location.search),seed=Number(params.get('seed'))||1,shot=params.get('shot');let g=shot?scene(shot,seed):createGame(rng(seed)),timer=0,last=performance.now();function draw(){render(app,g)}function begun(){start(g);last=performance.now();draw()}function submit(){const r=forge(g);if(!r.ok){const el=document.querySelector('#forgebox');if(el){el.classList.remove('fizzle');void el.offsetWidth;el.classList.add('fizzle')}}draw()}const api={start:begun,forge:submit,add(i){if(g.screen==='play'){addTile(g,i);draw()}},remove(i){removeSelected(g,i);draw()},removeLast(){if(g.screen==='play'){removeLast(g);draw()}},shuffle(){if(g.screen==='play'){shuffleRack(g);draw()}},melt(){if(melt(g))draw()},type(ch){if(g.screen==='play'){let i=g.rack.findIndex(x=>x.startsWith(ch));if(i>=0){addTile(g,i);draw()}}}};bindInput(app,g,api);draw();function loop(now){let dt=Math.min(.2,(now-last)/1000);last=now;if(g.screen==='play'){tick(g,dt);if(g.screen==='end')draw();else if(Math.floor(g.time)!==timer){timer=Math.floor(g.time);draw()}}requestAnimationFrame(loop)}if(shot)window.__shotReady=true;else requestAnimationFrame(loop);
+import {
+  addTile,
+  createGame,
+  forge,
+  melt,
+  removeLast,
+  removeSelected,
+  rng,
+  shuffleRack,
+  start,
+  tick,
+} from './forge.js';
+import { bindInput } from './input.js';
+import { render } from './render.js';
+import { scene } from './shots.js';
+
+const app = document.querySelector('#app');
+const params = new URLSearchParams(location.search);
+const seed = Number(params.get('seed')) || 1;
+const shot = params.get('shot');
+
+let game = shot ? scene(shot, seed) : createGame(rng(seed));
+let lastDisplayedSecond = 0;
+let lastFrameTime = performance.now();
+
+function draw() {
+  render(app, game);
+}
+
+function beginRound() {
+  start(game);
+  lastFrameTime = performance.now();
+  draw();
+}
+
+function submitWord() {
+  const result = forge(game);
+
+  if (!result.ok) {
+    const forgeBox = document.querySelector('#forgebox');
+    if (forgeBox) {
+      forgeBox.classList.remove('fizzle');
+      void forgeBox.offsetWidth;
+      forgeBox.classList.add('fizzle');
+    }
+  }
+
+  draw();
+}
+
+const api = {
+  start: beginRound,
+  forge: submitWord,
+  add(index) {
+    if (game.screen === 'play') {
+      addTile(game, index);
+      draw();
+    }
+  },
+  remove(index) {
+    removeSelected(game, index);
+    draw();
+  },
+  removeLast() {
+    if (game.screen === 'play') {
+      removeLast(game);
+      draw();
+    }
+  },
+  shuffle() {
+    if (game.screen === 'play') {
+      shuffleRack(game);
+      draw();
+    }
+  },
+  melt() {
+    if (melt(game)) {
+      draw();
+    }
+  },
+  type(character) {
+    if (game.screen !== 'play') {
+      return;
+    }
+
+    const index = game.rack.findIndex((tile) => tile.startsWith(character));
+    if (index >= 0) {
+      addTile(game, index);
+      draw();
+    }
+  },
+};
+
+bindInput(app, game, api);
+draw();
+
+function gameLoop(now) {
+  const elapsed = Math.min(0.2, (now - lastFrameTime) / 1000);
+  lastFrameTime = now;
+
+  if (game.screen === 'play') {
+    tick(game, elapsed);
+
+    if (game.screen === 'end') {
+      draw();
+    } else if (Math.floor(game.time) !== lastDisplayedSecond) {
+      lastDisplayedSecond = Math.floor(game.time);
+      draw();
+    }
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+if (shot) {
+  window.__shotReady = true;
+} else {
+  requestAnimationFrame(gameLoop);
+}

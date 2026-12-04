@@ -12,6 +12,7 @@ Open `game/index.html` in a desktop browser, or run `node serve.ts` and open `ht
 
 - Click syllable tiles to build a word in the forge, then press FORGE (or Enter). Real words score; fizzles cost nothing.
 - Score: each syllable is worth 10 × syllables², plus 5 per letter beyond six. Four syllables earn a GOLD FORGE +25.
+- Combo: the first consecutive forge adds no bonus; the second adds +5, the third +10, and each continued forge adds another +5. An invalid word resets the streak.
 - Backspace (or clicking a forged syllable) removes it. S shuffles the rack. One MELT per round discards the rack for a fresh one at −15 points.
 - Reach 550 points in 90 seconds to become Master Smith (250–549 earns Journeyman).
 
